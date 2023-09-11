@@ -59,7 +59,7 @@ const UnstakingModal = ({
             <img src={IcModalArrow} alt="modalArrow" />
           </OpenTonViewer>
         </OpenTonViewerBox>
-        <Button onClick={() => navigate("/")}>Okay</Button>
+        <Button onClick={() => navigate("/myasset/nftlist")}>Okay</Button>
       </Container>
     </ModalWrapper>
   );
