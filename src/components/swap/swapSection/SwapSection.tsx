@@ -1,12 +1,11 @@
 import { styled } from "styled-components";
-import SwapBox from "../common/SwapBox";
 import IcSwapArrow from "../../../assets/icons/Swap/ic_swap_arrow.svg";
-import LiquidityBox from "../common/LiquidityBox";
-import SwapRatio from "./SwapRatio";
-import Button from "../common/Button";
 import { useState } from "react";
 import useTonConnect from "../../../hooks/contract/useTonConnect";
 import { MainButton } from "@vkruglikov/react-telegram-web-app";
+import SwapRatio from "./SwapRatio";
+import LiquidityBox from "../common/LiquidityBox";
+import SwapBox from "../common/SwapBox";
 
 const SwapSection = () => {
   const [switchToken, setSwitchToken] = useState(false);

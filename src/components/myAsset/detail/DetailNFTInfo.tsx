@@ -15,7 +15,7 @@ import { telegramAtom } from "../../../lib/atom/telegram";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { postClaim } from "../../../api/postClaim";
 import { useState } from "react";
-import BasicModal from "../../common/modals/BasicModal";
+import BasicModal from "../../common/Modal/BasicModal";
 
 interface DetailNftInfoProps {
   item: nftInfo;
