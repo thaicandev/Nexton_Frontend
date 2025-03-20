@@ -37,12 +37,11 @@ const StTooltipContainer = styled.div`
   font-style: normal;
   font-weight: 500;
   line-height: 18px; /* 138.462% */
-  text-align: center;
   white-space: nowrap;
 `;
 const StContainer = styled.div`
   position: absolute;
   bottom: 4rem;
   left: 0;
-  transform: translateX(calc(-50% + 1.2rem));
+  transform: translateX(calc(-37% + 1.2rem));
 `;
