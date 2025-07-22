@@ -4,7 +4,7 @@ import { MainButton } from "@vkruglikov/react-telegram-web-app";
 import { useRecoilState, useSetRecoilState } from "recoil";
 import { styled } from "styled-components";
 
-import IcArrorRight from "@/assets/icons/Stake/ic_arrow_right.svg";
+import IcArrorRight from "@/assets/icons/Stake/ic_arrow_right_black.svg";
 import Loader from "@/components/common/Loader";
 import ProgressBar from "@/components/stake/common/ProgressBar";
 import Step from "@/components/stake/common/Step";
@@ -20,7 +20,7 @@ import IcWarning from "@/assets/icons/Stake/ic_warning_black.svg";
 import { useTokenRate } from "@/hooks/api/loan/useTokenRate";
 
 import { useSelectNominator } from "./hooks/useSelectNominator";
-import { ListItemSecondaryAction } from "@mui/material";
+import { nominatorAtom } from "@/lib/nominator";
 
 const tele = (window as any).Telegram.WebApp;
 
@@ -29,6 +29,7 @@ const NominatorList = () => {
 
   const [telegramId, setTelegramId] = useRecoilState(telegramAtom);
   const [stakingInfo, setStakingInfo] = useRecoilState(stakingAtom);
+  const [nominatorInfo,setNominatorInfo] = useRecoilState(nominatorAtom);
   //const [stakingInfo] = useRecoilState(stakingAtom);
   const { data: tokenRate } = useTokenRate();
   const setError = useSetRecoilState(globalError);
@@ -41,14 +42,15 @@ const NominatorList = () => {
 
   useEffect(() => {
     //console.log("NominatorList",nominatorListData)
-    //console.log("principal",Number(stakingInfo.principal))
+    // console.log("principal",Number(stakingInfo.principal))
+    // console.log("tokenSort",stakingInfo.tokenSort)
 
     if (tele) {
       tele.ready();
       tele.BackButton.show();
       tele.enableClosingConfirmation();
       tele.onEvent("backButtonClicked", () => {
-        navigate("/stake/amount");
+        navigate("/stake/mystrategy");
       });
     }
 
@@ -66,7 +68,6 @@ const NominatorList = () => {
   }, []);
 
   useEffect(() => {
-
     if (error) {
       setError(error);
     }
@@ -74,17 +75,16 @@ const NominatorList = () => {
 
   const handleConfirmNominator = () => {
     if (selectedNominator) {
-      setStakingInfo(prev => ({
-        ...prev,
-        nominator: selectedNominator.name,
-        telegramId,
-      }));
-      navigate("/stake/leverage");
+      setNominatorInfo({
+        id: selectedNominator.id,
+        name: selectedNominator.name,
+      });
+      navigate("/stake/mystrategy");
     }
   };
 
   const toggleModal = () => {
-    if (selectedNominator){
+    if (selectedNominator) {
       //setConfirmModal(true);
       setMinimumTonModal(false);
       setConfirmModal(prev => !prev);
@@ -97,18 +97,26 @@ const NominatorList = () => {
   // }
 
   //만약 100톤 이하면 minimumTonModal 뜨도록
-  const handleConfirmClick = () =>{
-    if(selectedNominator.name === "Evaa Pool" && stakingInfo.tokenSort === "TON" && Number(stakingInfo.principal) < 100){
+  const handleConfirmClick = () => {
+    if (
+      selectedNominator.name === "Evaa Pool" &&
+      stakingInfo.tokenSort === "TON" &&
+      Number(stakingInfo.principal) < 100
+    ) {
       setMinimumTonModal(true);
-        return;
-    }else if (selectedNominator?.name === "Evaa Pool" && stakingInfo.tokenSort === "USDT" &&Number(stakingInfo.principal) < 100){
+      return;
+    } else if (
+      selectedNominator?.name === "Evaa Pool" &&
+      stakingInfo.tokenSort === "USDT" &&
+      Number(stakingInfo.principal) < 100
+    ) {
       setMinimumTonModal(true);
-        return;
-    }else{
-      setMinimumTonModal(false)
+      return;
+    } else {
+      setMinimumTonModal(false);
       handleConfirmNominator();
     }
-  }
+  };
 
   // * temp. hardcoded (No info from BE -> will be redesigned soon)
   const description =
@@ -119,10 +127,15 @@ const NominatorList = () => {
         : selectedNominator?.name === "Arbitrage Bot" || selectedNominator?.name === "Arbitrage Bot 2"
           ? "Centralized exchanges may have security and operational risks."
           : selectedNominator?.name === "Evaa pool"
-          ? "you will receive an NFT through the Arbitrage Bot."
-          : null;
+            ? "you will receive an NFT through the Arbitrage Bot."
+            : null;
 
-  const name = (selectedNominator?.name === "Arbitrage Bot" || selectedNominator?.name === "Arbitrage Bot 2") ? "CEX-DEX" : (selectedNominator?.name === "Arbitrage Bot 1" || selectedNominator?.name === "Arbitrage Bot 3") ? "DEX-DEX" : selectedNominator?.name;
+  const name =
+    selectedNominator?.name === "Arbitrage Bot" || selectedNominator?.name === "Arbitrage Bot 2"
+      ? "CEX-DEX"
+      : selectedNominator?.name === "Arbitrage Bot 1" || selectedNominator?.name === "Arbitrage Bot 3"
+        ? "DEX-DEX"
+        : selectedNominator?.name;
 
   return (
     <>
@@ -132,11 +145,10 @@ const NominatorList = () => {
           onConfirm={handleConfirmClick}
           name={name}
           description={description}
-          isMinimumTonModal = {minimumTonModal}
+          isMinimumTonModal={minimumTonModal}
           tokenSort={stakingInfo.tokenSort}
         />
       )}
-
 
       <NominatorListWrapper>
         <ProgressBar />
@@ -177,30 +189,11 @@ const NominatorList = () => {
                     </Fragment>
                   ))}
 
-                {nominatorListData.some(item => item.type === "pool" && (stakingInfo.tokenSort === "TON" || stakingInfo.tokenSort === "USDT")) && <PoolTitle>Pool</PoolTitle>}
+                {nominatorListData.some(
+                  item => item.type === "pool" ,
+                ) && <PoolTitle>Pool</PoolTitle>}
                 {nominatorListData
-                  .filter(item => item.type === "pool" && item.name === "Evaa Pool" && stakingInfo.tokenSort !== "nxTON")
-                  .map(item => {
-                    //console.log("usdtTonRate", tokenRate?.tonUsdtRate)
-                    //console.log("tokenSort", stakingInfo.tokenSort)
-                    const tvl = (stakingInfo.tokenSort === "USDT" && tokenRate?.tonUsdtRate) ?  item.tvl/tokenRate?.tonUsdtRate : item.tvl
-                    return(
-                      <Fragment key={item.id}>
-                        <NominatorItem
-                          id={item.id}
-                          title={item.name}
-                          apy={item.apy}
-                          profitShare={item.profitShare}
-                          tvl={tvl}
-                          disabled={item.disabled}
-                          selectedNominator={selectedNominator}
-                          handleSelectNominator={handleSelectNominator}
-                        />
-                      </Fragment>
-                    )
-                  } )}
-                {nominatorListData
-                  .filter(item => item.type === "pool" && item.name === "Bemo Pool" && stakingInfo.tokenSort === "TON")
+                  .filter(item => item.type === "pool"&& (item.availableToken.includes(stakingInfo.tokenSort)))
                   .map(item => (
                     <Fragment key={item.id}>
                       <NominatorItem
@@ -232,10 +225,10 @@ const NominatorList = () => {
       </NominatorItemList>
 
       {!isDevMode ? (
-        <MainButton text="NEXT" onClick={toggleModal} />
+        <MainButton text="Selected" onClick={handleConfirmNominator} />
       ) : (
         /* Used for testing */
-        <button onClick={toggleModal}>Confirm</button>
+        <button onClick={handleConfirmNominator}>Selected</button>
       )}
     </>
   );
